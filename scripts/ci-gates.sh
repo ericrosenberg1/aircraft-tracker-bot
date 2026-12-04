@@ -6,7 +6,8 @@
 # The workflow blocked on a py_compile pass and ran ruff with
 # continue-on-error, so style findings never blocked a merge. That split
 # stays: ruff's bug-class rules (syntax errors and undefined names) block,
-# and the full style report prints as a note. There is no test suite.
+# and the full style report prints as a note. The only tests cover the Sentry
+# options (tests/), and they run when pytest is installed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -31,6 +32,13 @@ $RUFF check --select E9,F63,F7,F82 .
 backlog=$($RUFF check . --statistics 2>/dev/null | awk '{s+=$1} END{print s+0}' || true)
 if [ "${backlog:-0}" -gt 0 ]; then
   echo "    note: ${backlog} ruff style findings repo-wide, advisory as in the old workflow ($RUFF check .)"
+fi
+
+if "$PY" -c "import pytest" >/dev/null 2>&1; then
+  echo "==> pytest"
+  "$PY" -m pytest -q tests
+else
+  echo "    note: pytest not installed in $PY, so tests/ did not run"
 fi
 
 echo "==> gates passed"

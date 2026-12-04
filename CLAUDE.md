@@ -6,7 +6,7 @@
 
 ## Auto-fix guidelines
 - **Test command:** `python -m py_compile main.py models.py opensky_api.py social_media_handler.py storage.py && echo "Syntax OK"`
-- No pytest suite — syntax check only
+- `tests/test_sentry_data_collection.py` is the only pytest file (sentry-sdk 3 options, no network). Everything else gets the syntax check
 - Only modify the file shown in the stack trace
 - Credentials from `config-example.py` pattern (never hardcode)
 - Sentry DSN loaded from `AIRCRAFT_TRACKER_SENTRY_DSN` env var
