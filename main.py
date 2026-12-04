@@ -15,14 +15,11 @@ import os
 from datetime import datetime, timedelta
 import math
 import json
-import sentry_sdk
+from sentry_setup import init_sentry
 
 _dsn = os.getenv("AIRCRAFT_TRACKER_SENTRY_DSN")
 if _dsn:
-    sentry_sdk.init(
-        dsn=_dsn,
-        traces_sample_rate=0.1,
-    )
+    init_sentry(_dsn)
 
 # Set up logging
 level = getattr(logging, str(LOG_LEVEL).upper(), logging.INFO)
