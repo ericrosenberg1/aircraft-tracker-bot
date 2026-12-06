@@ -24,6 +24,9 @@ import sentry_setup  # noqa: E402
 log = logging.getLogger("tests.sentry_data_collection")
 log.setLevel(logging.INFO)
 
+QUERY_MARKER = "query-marker-55de"
+LOCAL_MARKER = "local-marker-c40e"
+
 
 class Capture(Transport):
     def __init__(self):
@@ -102,3 +105,23 @@ def test_info_logs_are_breadcrumbs_not_events_or_sentry_logs(capture):
     assert "only an info line" in [
         c.get("message") for c in event["breadcrumbs"]["values"]
     ]
+
+
+def test_frame_locals_named_like_user_input_are_filtered(capture):
+    """A `request` local serialises with its path and query string. The default
+    denylist misses the name, so DATA_COLLECTION adds it."""
+
+    def handler():
+        request = f"GET /search?token={QUERY_MARKER}"  # noqa: F841
+        password = LOCAL_MARKER  # noqa: F841
+        raise RuntimeError("boom")
+
+    try:
+        handler()
+    except RuntimeError:
+        log.exception("handler failed")
+    sentry_sdk.flush()
+    wire = json.dumps(capture.payloads(), default=str)
+    assert "handler failed" in wire
+    assert QUERY_MARKER not in wire
+    assert LOCAL_MARKER not in wire
